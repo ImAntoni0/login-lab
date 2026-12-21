@@ -1,6 +1,6 @@
 # login-lab
 
-Proyecto educativo para aprender autenticación web con Next.js y TypeScript.
+Proyecto para aprender autenticación web con Next.js y TypeScript.
 
 ## Objetivo
 
