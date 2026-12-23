@@ -22,7 +22,9 @@
   },
   "homepage": "https://github.com/ImAntoni0/login-lab#readme",
   "dependencies": {
+    "drizzle-orm": "^0.45.4",
     "next": "^16.5.3",
+    "postgres": "^4.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -31,6 +33,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "drizzle-kit": "^0.31.11",
     "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2"
