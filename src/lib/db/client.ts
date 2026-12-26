@@ -1,12 +1,8 @@
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 
-const databaseUrl = process.env.DATABASE_URL;
+import { env } from "@/lib/env";
 
-if (!databaseUrl) {
-  throw new Error("DATABASE_URL no está definida");
-}
-
-const sql = postgres(databaseUrl);
+const sql = postgres(env.DATABASE_URL);
 
 export const db = drizzle(sql);
