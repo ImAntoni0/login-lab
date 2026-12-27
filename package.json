@@ -2,13 +2,16 @@
   "name": "login-lab",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Proyecto para aprender autenticación web con Next.js y TypeScript.",
   "main": "index.js",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "typecheck": "tsc --noEmit"
+   "dev": "next dev",
+   "build": "next build",
+   "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "auth:init": "node --env-file=.env --experimental-strip-types scripts/create-initial-account.ts",
+    "auth:reset-password": "node --env-file=.env --experimental-strip-types scripts/reset-password.ts"
   },
   "repository": {
     "type": "git",
