@@ -2,9 +2,13 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { auth } from "@/lib/auth";
+import { db } from "@/lib/db/client";
+import { account, session } from "@/lib/db/schema/auth";
+import { hashPassword, verifyPassword } from "@/modules/auth/password";
 
 const changePasswordSchema = z
   .object({
@@ -60,23 +64,55 @@ export async function changePasswordAction(
     };
   }
 
-  try {
-    await auth.api.changePassword({
-      body: {
-        currentPassword: parsedInput.data.currentPassword,
-        newPassword: parsedInput.data.newPassword,
-        revokeOtherSessions: true,
-      },
-      headers: requestHeaders,
-    });
+  const credentialAccounts = await db
+    .select({
+      id: account.id,
+      password: account.password,
+    })
+    .from(account)
+    .where(
+      and(
+        eq(account.userId, currentSession.user.id),
+        eq(account.providerId, "credential"),
+      ),
+    )
+    .limit(1);
 
-    await auth.api.revokeSessions({
-      headers: requestHeaders,
+  const credentialAccount = credentialAccounts[0];
+
+  if (
+    !credentialAccount?.password ||
+    !(await verifyPassword(
+      parsedInput.data.currentPassword,
+      credentialAccount.password,
+    ))
+  ) {
+    return {
+      message:
+        "No se pudo cambiar la contraseña. Comprueba la contraseña actual e inténtalo de nuevo.",
+    };
+  }
+
+  try {
+    const newPasswordHash = await hashPassword(parsedInput.data.newPassword);
+
+    await db.transaction(async (transaction) => {
+      await transaction
+        .update(account)
+        .set({
+          password: newPasswordHash,
+          updatedAt: new Date(),
+        })
+        .where(eq(account.id, credentialAccount.id));
+
+      await transaction
+        .delete(session)
+        .where(eq(session.userId, currentSession.user.id));
     });
   } catch {
     return {
       message:
-        "No se pudo cambiar la contraseña. Comprueba la contraseña actual e inténtalo de nuevo.",
+        "No se pudo cambiar la contraseña. Inténtalo de nuevo más tarde.",
     };
   }
 
