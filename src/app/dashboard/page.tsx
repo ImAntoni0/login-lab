@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { requireSession } from "@/modules/auth/session";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 
@@ -27,7 +29,16 @@ export default async function DashboardPage() {
             {currentSession.session.expiresAt.toLocaleString("es-ES")}.
           </p>
         </div>
-       <SignOutButton />
+        <div className="flex flex-wrap gap-3">
+          <Link
+            className="rounded-lg border border-cyan-400 px-4 py-2 text-sm font-medium text-cyan-300 hover:bg-cyan-400/10"
+            href="/change-password"
+          >
+            Cambiar contraseña
+          </Link>
+
+          <SignOutButton />
+        </div>
       </section>
     </main>
   );

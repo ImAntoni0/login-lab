@@ -20,7 +20,7 @@ export function LoginForm() {
     const { error } = await authClient.signIn.email({
       email,
       password,
-      callbackURL: "/",
+      callbackURL: "/dashboard",
     });
 
     setIsPending(false);
@@ -30,7 +30,7 @@ export function LoginForm() {
       return;
     }
 
-    router.push("/");
+    router.push("/dashboard");
   }
 
   return (
